@@ -1,0 +1,44 @@
+{
+  "totalTime": 5.420713580553949,
+  "segmentTimes": [
+    1.4966629547095767,
+    1.2649110640673518,
+    1.6591395617770208
+  ],
+  "totalDistance": 82.40930106817056,
+  "timeline": [
+    {
+      "type": "travel",
+      "duration": 1.4966629547095767,
+      "startTime": 0,
+      "endTime": 1.4966629547095767,
+      "lineId": "line-drive-up"
+    },
+    {
+      "type": "travel",
+      "duration": 1.2649110640673518,
+      "startTime": 1.4966629547095767,
+      "endTime": 2.7615740187769284,
+      "lineId": "line-turn-left"
+    },
+    {
+      "type": "wait",
+      "duration": 1,
+      "startTime": 2.7615740187769284,
+      "endTime": 3.7615740187769284,
+      "startHeading": 180,
+      "targetHeading": 0,
+      "atPoint": {
+        "x": 36,
+        "y": 36
+      }
+    },
+    {
+      "type": "travel",
+      "duration": 1.6591395617770208,
+      "startTime": 3.7615740187769284,
+      "endTime": 5.420713580553949,
+      "lineId": "line-drive-back"
+    }
+  ]
+}
