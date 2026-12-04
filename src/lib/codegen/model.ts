@@ -7,6 +7,7 @@ import {
 } from "../../utils/headingInterpolation";
 import { headingCall } from "./heading";
 import { IdentifierAllocator, toClassName } from "./identifiers";
+import { round } from "./numbers";
 import { PEDRO_API } from "./pedroApi";
 import type {
   ExportModel,
@@ -103,7 +104,7 @@ export function buildExportModel(input: BuildModelInput): ExportModel {
       if (segmentNumber === 1) {
         poses[0].headingDeg = startHeadingDeg;
         previous.headingDeg = startHeadingDeg;
-      } else {
+      } else if (round(startHeadingDeg) !== round(previous.headingDeg)) {
         segmentStartPoseVar = poseNames.allocateExact(`${endPoseVar}Start`);
         poses.push({
           varName: segmentStartPoseVar,
