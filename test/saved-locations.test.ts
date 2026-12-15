@@ -7,8 +7,10 @@ import {
 import {
   addSavedLocation,
   removeSavedLocation,
+  updatePoint,
   updateSavedLocation,
 } from "../src/model/commands";
+import { atomicSegments } from "../src/utils/pathTraversal";
 import { MIRROR_AXIS, mirrorProject } from "../src/model/mirror";
 import { DEFAULT_ROBOT } from "./support/fixtures";
 
@@ -69,6 +71,23 @@ describe("saved locations", () => {
     expect(doc.savedLocations).toEqual([
       { id: "a", name: "First", x: 1, y: 1 },
     ]);
+  });
+
+  it("can be deleted without moving paths that end there", () => {
+    let doc = createDefaultProject(DEFAULT_ROBOT, "decode.webp");
+    const [path] = atomicSegments(doc.lines);
+    doc = addSavedLocation({ id: "a", name: "Basket", x: 20, y: 120 })(doc);
+    // Picking a saved location copies its coordinates into the end point.
+    doc = updatePoint(
+      { kind: "path", lineId: path.id, index: 0 },
+      { x: 20, y: 120 },
+    )(doc);
+    doc = removeSavedLocation("a")(doc);
+    expect(doc.savedLocations).toEqual([]);
+    expect(atomicSegments(doc.lines)[0].endPoint).toMatchObject({
+      x: 20,
+      y: 120,
+    });
   });
 
   it("are reflected when the project is mirrored", () => {

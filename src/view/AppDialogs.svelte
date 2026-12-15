@@ -9,6 +9,7 @@
   import ExportCodeDialog from "../lib/components/ExportCodeDialog.svelte";
   import SettingsDialog from "../lib/components/SettingsDialog.svelte";
   import ProgressDialog from "../lib/components/ProgressDialog.svelte";
+  import SavedLocationDialog from "../lib/components/SavedLocationDialog.svelte";
   import DialogHost from "../lib/components/ui/DialogHost.svelte";
   import ToastHost from "../lib/components/ui/ToastHost.svelte";
   import CommandPalette from "./CommandPalette.svelte";
@@ -65,6 +66,8 @@
 />
 
 <CommandPalette {actions} bind:open={dialogs.palette} />
+
+<SavedLocationDialog />
 
 <!-- Last, so a confirmation opened from another dialog draws on top of it. -->
 <DialogHost />

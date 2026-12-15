@@ -33,6 +33,7 @@
   import { fieldClass, labelClass } from "../../lib/components/ui/styles";
   import HeadingControls from "../../lib/components/HeadingControls.svelte";
   import OptimizeButton from "../../lib/components/OptimizeButton.svelte";
+  import SavedLocationPicker from "../../lib/components/SavedLocationPicker.svelte";
 
   interface Props {
     line: AtomicPath;
@@ -306,27 +307,13 @@
     </div>
 
     {#if savedLocations.length > 0}
-      <select
-        class={fieldClass}
-        aria-label="Set the end point to a saved location"
-        title={endLocked
-          ? "Unlock the end point to change it"
-          : "Set the end point to a saved location"}
+      <SavedLocationPicker
+        locations={savedLocations}
+        selectedId={endMatch?.id}
         disabled={endLocked}
-        value={endMatch?.id ?? ""}
-        onchange={(event) => {
-          const select = event.currentTarget;
-          useSavedLocation(select.value);
-          select.value = endMatch?.id ?? "";
-        }}
-      >
-        <option value="" disabled>End at a saved location…</option>
-        {#each savedLocations as location (location.id)}
-          <option value={location.id}>
-            {location.name} ({location.x.toFixed(1)}, {location.y.toFixed(1)})
-          </option>
-        {/each}
-      </select>
+        disabledReason="Unlock the end point to move it to a saved location."
+        onPick={useSavedLocation}
+      />
     {/if}
   </div>
 
