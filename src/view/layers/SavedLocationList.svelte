@@ -3,12 +3,16 @@
   import { editSavedLocation } from "../../lib/savedLocationDialog";
   import { useProject } from "../../state/project.svelte";
   import IconButton from "../../lib/components/ui/IconButton.svelte";
+  import { sortLocationsByName } from "../../utils/savedLocations";
 
   const project = useProject();
+
+  /** Same order as the end point dropdown. */
+  let sorted = $derived(sortLocationsByName(project.doc.savedLocations));
 </script>
 
 <div class="flex flex-col gap-px">
-  {#each project.doc.savedLocations as location (location.id)}
+  {#each sorted as location (location.id)}
     <div
       class="group flex h-7 items-center gap-2 rounded-md pl-2 text-sm text-body hover:bg-body/8"
     >

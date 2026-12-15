@@ -18,6 +18,7 @@ import {
   updateSavedLocation,
 } from "../src/model/commands";
 import { atomicSegments } from "../src/utils/pathTraversal";
+import { sortLocationsByName } from "../src/utils/savedLocations";
 import { MIRROR_AXIS, mirrorProject } from "../src/model/mirror";
 import { DEFAULT_ROBOT } from "./support/fixtures";
 
@@ -118,6 +119,24 @@ describe("saved locations", () => {
     expect(savedLocations[0]).toEqual({ id: "a", name: "Basket", x: 1, y: 2 });
     expect(savedLocations[1]).toMatchObject({ name: "Location 2", x: 3, y: 4 });
     expect(savedLocations[1].id).not.toBe("a");
+  });
+
+  it("are listed by name, ignoring case, with numbers in order", () => {
+    const at = (name: string, i: number) => ({ id: `${i}`, name, x: i, y: i });
+    const saved = ["Top basket", "spot 10", "Spot 2", "alpha"].map(at);
+    expect(sortLocationsByName(saved).map(({ name }) => name)).toEqual([
+      "alpha",
+      "Spot 2",
+      "spot 10",
+      "Top basket",
+    ]);
+    // The project's own list keeps its saved order.
+    expect(saved.map(({ name }) => name)).toEqual([
+      "Top basket",
+      "spot 10",
+      "Spot 2",
+      "alpha",
+    ]);
   });
 
   it("can be renamed and removed", () => {
