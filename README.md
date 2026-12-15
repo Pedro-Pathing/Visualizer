@@ -18,6 +18,11 @@ The app is a static Svelte 5 + Vite site. It runs entirely in the browser, works
   then end any other path there from the dropdown under its points (listed alphabetically). The
   pencil beside each location renames or deletes it; deleting one never moves the paths that end
   there. They are saved with the project.
+- **Disabling paths** – switch a path or group off from its row in the Layers panel or the
+  inspector's "Drive this path" toggle. Disabled paths stay in the file and can still be edited,
+  but playback, collision checks and code export skip them, and the next enabled path starts
+  where the last enabled one ended. Use it to park paths you may want later, or to keep two
+  alternative endings in one file and switch between them.
 - **Heading interpolation** – constant, linear, tangential (optionally reversed), and piecewise
   headings that combine those with facing-a-point segments.
 - **Simulation** – play back the route with a trapezoidal motion profile driven by your robot's
@@ -65,7 +70,8 @@ Projects are JSON saved as `.pp.json` (older builds wrote `.pp`, which still ope
 start pose, paths, sequence/groups, obstacles and field points, plus:
 
 - since format 2.0.0, the robot settings that affect how the path drives;
-- since format 2.1.0, the saved locations (`savedLocations`).
+- since format 2.1.0, the saved locations (`savedLocations`) and which paths are disabled
+  (`disabled` on a path or group).
 
 Older files are migrated on load (`src/io/migrations.ts`) and open with no saved locations. Builds
 that write an older format warn when opening a newer file, since saving it there can drop data

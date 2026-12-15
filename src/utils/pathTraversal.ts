@@ -15,8 +15,14 @@ export interface FlatSegment {
   line: AtomicPath;
   /** Position in the flattened order, counting leaves only. */
   index: number;
-  /** Where the segment begins: the previous segment's end, or the path start. */
+  /**
+   * Where the segment begins: the end of the last enabled segment before it,
+   * or the path start. For a disabled segment, that is where it would begin
+   * if it were enabled.
+   */
   start: BasePoint;
+  /** Set only when `includeDisabled` asked for disabled segments. */
+  disabled: boolean;
   /** Built on first access. */
   readonly curve: Curve;
   /**
@@ -39,19 +45,29 @@ export interface FlatSegment {
 export function flattenToAtomicSegments(
   startPoint: BasePoint,
   paths: Path[],
+  options: {
+    /** Also list disabled segments, for drawing and editing them. */
+    includeDisabled?: boolean;
+  } = {},
 ): FlatSegment[] {
   const segments: FlatSegment[] = [];
   let start: BasePoint = startPoint;
 
-  const walk = (nodes: Path[], ancestors: CompoundPath[]) => {
+  const walk = (
+    nodes: Path[],
+    ancestors: CompoundPath[],
+    inDisabled: boolean,
+  ) => {
     for (const node of nodes) {
       if (!node) continue;
+      const disabled = inDisabled || Boolean(node.disabled);
 
       if (node.kind === "compound") {
-        walk(node.segments, [...ancestors, node]);
+        walk(node.segments, [...ancestors, node], disabled);
         continue;
       }
       if (!node.endPoint) continue;
+      if (disabled && !options.includeDisabled) continue;
 
       const segmentStart = start;
       let curve: Curve | null = null;
@@ -60,18 +76,72 @@ export function flattenToAtomicSegments(
         line: node,
         index: segments.length,
         start: segmentStart,
+        disabled,
         get curve() {
           return (curve ??= curveOf(segmentStart, node));
         },
         ancestors,
       });
 
-      start = node.endPoint;
+      // A disabled segment is skipped, so the next one starts where it did.
+      if (!disabled) start = node.endPoint;
     }
   };
 
-  walk(paths, []);
+  walk(paths, [], false);
   return segments;
+}
+
+const drivenCache = new WeakMap<Path[], Path[]>();
+
+/**
+ * The paths with every disabled path and group left out, and any group left
+ * empty by that removed too: what the robot drives and code export writes.
+ * Returns the same array when nothing is disabled.
+ */
+export function drivenPaths(paths: Path[]): Path[] {
+  const cached = drivenCache.get(paths);
+  if (cached) return cached;
+
+  let changed = false;
+  const walk = (nodes: Path[]): Path[] =>
+    nodes.flatMap((node): Path[] => {
+      if (node.disabled) {
+        changed = true;
+        return [];
+      }
+      if (node.kind !== "compound") return [node];
+      const segments = walk(node.segments);
+      if (segments.length === 0) {
+        changed = true;
+        return [];
+      }
+      const same =
+        segments.length === node.segments.length &&
+        segments.every((child, i) => child === node.segments[i]);
+      return same ? [node] : [{ ...node, segments }];
+    });
+
+  const pruned = walk(paths);
+  const result = changed ? pruned : paths;
+  drivenCache.set(paths, result);
+  return result;
+}
+
+/** Whether a path, or a group containing it, is disabled. */
+export function isPathDisabled(paths: Path[], id: string): boolean {
+  const search = (nodes: Path[], inDisabled: boolean): boolean | null => {
+    for (const node of nodes) {
+      const disabled = inDisabled || Boolean(node.disabled);
+      if (node.id === id) return disabled;
+      if (node.kind === "compound") {
+        const found = search(node.segments, disabled);
+        if (found !== null) return found;
+      }
+    }
+    return null;
+  };
+  return search(paths, false) ?? false;
 }
 
 /**
@@ -116,7 +186,9 @@ export function segmentStartById(
   lineId: string | null,
 ): BasePoint | null {
   if (!lineId) return null;
-  const segments = flattenToAtomicSegments(startPoint, paths);
+  const segments = flattenToAtomicSegments(startPoint, paths, {
+    includeDisabled: true,
+  });
   return segments.find((segment) => segment.line.id === lineId)?.start ?? null;
 }
 

@@ -2,7 +2,10 @@
   import type { Path, StartPose } from "../../types";
   import type { PointAddress } from "../../model/commands";
   import { POINT_RADIUS } from "../../config/defaults";
-  import { atomicSegments } from "../../utils/pathTraversal";
+  import {
+    atomicSegments,
+    flattenToAtomicSegments,
+  } from "../../utils/pathTraversal";
   import { SELECTED_PATH_SCALE, SELECTED_POINT_SCALE } from "./selection";
 
   interface Props {
@@ -41,6 +44,13 @@
 
   let radius = $derived(POINT_RADIUS * radiusScale);
   let segments = $derived(atomicSegments(lines));
+  let disabledIds = $derived(
+    new Set(
+      flattenToAtomicSegments(startPoint, lines, { includeDisabled: true })
+        .filter((segment) => segment.disabled)
+        .map((segment) => segment.line.id),
+    ),
+  );
   /** With a selection, only the selected segment shows its markers, unless `showAll`. */
   let shown = $derived(
     segments
@@ -108,6 +118,7 @@
           cy={point.y}
           r={radius * scale}
           fill={color || line.color}
+          opacity={disabledIds.has(line.id) ? 0.45 : undefined}
         />
         {#if pointIndex > 0 && isSelectedLine}
           {@render label(`${pointIndex}`, point.x, point.y, LABEL_SIZE * scale)}

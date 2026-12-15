@@ -20,6 +20,7 @@ import {
   reorderSequenceToMatch,
   segmentStartById,
   ungroupPath,
+  updatePath,
 } from "../utils/pathTraversal";
 import { createSegment, normalizePaths } from "../utils/normalize";
 import { fitStrokeToLines } from "../lib/pen/strokeFitting";
@@ -373,6 +374,28 @@ export class EditorState {
     const childIds = group.segments.map((child) => child.id);
     this.#project.apply(setLines(ungroupPath(this.#lines, group.id)));
     this.select(childIds);
+  }
+
+  /**
+   * Disable the given paths or groups, or enable them if they all already
+   * are. One undo step. Defaults to the selection.
+   */
+  toggleDisabled(ids: string[] = this.selectedPathIds) {
+    const paths = ids
+      .map((id) => findPathById(this.#lines, id))
+      .filter((path): path is Path => path !== null);
+    if (paths.length === 0) return;
+    const disabled = !paths.every((path) => path.disabled);
+    this.#project.apply((doc) => {
+      let lines = doc.lines;
+      for (const { id } of paths) {
+        lines = updatePath(lines, id, (path) => {
+          const { disabled: _previous, ...rest } = path;
+          return (disabled ? { ...rest, disabled: true } : rest) as Path;
+        });
+      }
+      return lines === doc.lines ? doc : { ...doc, lines };
+    });
   }
 
   reorderPath(

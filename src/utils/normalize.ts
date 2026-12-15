@@ -46,6 +46,7 @@ type StoredCommon = {
   color?: string;
   name?: string;
   locked?: boolean;
+  disabled?: boolean;
   waitBefore?: WaitSegment;
   waitAfter?: WaitSegment;
   waitBeforeMs?: number;
@@ -158,6 +159,8 @@ function normalizeCommon(path: StoredPath) {
     color: path.color || getRandomColor(),
     name: path.name || "",
     locked: path.locked,
+    // Only written when set, so files without disabled paths don't change.
+    ...(path.disabled === true ? { disabled: true } : {}),
     waitBefore: path.waitBefore,
     waitAfter: path.waitAfter,
     waitBeforeMs: Math.max(

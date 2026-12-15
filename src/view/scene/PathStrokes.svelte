@@ -15,6 +15,8 @@
     opacity?: number;
     /** Draw locked segments dashed and dimmer. */
     honorLocked?: boolean;
+    /** Also draw disabled segments, faint and dotted, so they can be edited. */
+    showDisabled?: boolean;
     /** The selected segment, drawn wider and on top. */
     selectedId?: string | null;
     onSegmentDown?: (lineId: string, event: PointerEvent) => void;
@@ -27,12 +29,15 @@
     color,
     opacity = 1,
     honorLocked = true,
+    showDisabled = false,
     selectedId = null,
     onSegmentDown,
   }: Props = $props();
 
   let segments = $derived(
-    flattenToAtomicSegments(startPoint, lines)
+    flattenToAtomicSegments(startPoint, lines, {
+      includeDisabled: showDisabled,
+    })
       .map((segment) => ({
         segment,
         d: strokePath(segmentStroke(segment.curve)),
@@ -49,6 +54,7 @@
 <g {opacity}>
   {#each segments as { segment, d } (segment.line.id)}
     {@const locked = honorLocked && Boolean(segment.line.locked)}
+    {@const off = segment.disabled}
     <path
       id={`${idPrefix}-${segment.index + 1}`}
       {d}
@@ -56,9 +62,9 @@
       stroke={color || segment.line.color}
       stroke-width={LINE_WIDTH *
         (segment.line.id === selectedId ? SELECTED_PATH_SCALE : 1)}
-      stroke-linecap={locked ? "butt" : "round"}
-      stroke-dasharray={locked ? "2 2" : undefined}
-      opacity={locked ? 0.7 : undefined}
+      stroke-linecap={locked && !off ? "butt" : "round"}
+      stroke-dasharray={off ? "0.1 1.6" : locked ? "2 2" : undefined}
+      opacity={off ? 0.45 : locked ? 0.7 : undefined}
       pointer-events="none"
     />
     {#if onSegmentDown}

@@ -10,7 +10,11 @@ import type {
 import { motionProfile } from "../sim/motionProfile";
 import { getAngularDifference } from "./math";
 import { segmentHeadingAt } from "./headingInterpolation";
-import { atomicSegments, flattenToAtomicSegments } from "./pathTraversal";
+import {
+  atomicSegments,
+  drivenPaths,
+  flattenToAtomicSegments,
+} from "./pathTraversal";
 
 export function calculatePathTime(
   startPoint: StartPose,
@@ -42,7 +46,10 @@ export function calculatePathTime(
   const seq: SequenceItem[] =
     sequence && sequence.length
       ? sequence
-      : atomicSegments(lines).map((ln) => ({ kind: "path", lineId: ln.id }));
+      : atomicSegments(drivenPaths(lines)).map((ln) => ({
+          kind: "path",
+          lineId: ln.id,
+        }));
 
   // Where the robot actually sits, which does follow execution order.
   let robotPoint: BasePoint = startPoint;
@@ -148,7 +155,7 @@ export function calculateVisualizationPathTime(
   const baseSequence =
     sequence && sequence.length
       ? sequence
-      : atomicSegments(lines).map((line) => ({
+      : atomicSegments(drivenPaths(lines)).map((line) => ({
           kind: "path" as const,
           lineId: line.id,
         }));

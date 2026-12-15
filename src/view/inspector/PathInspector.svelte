@@ -22,6 +22,7 @@
   import {
     atomicSegments,
     flattenToAtomicSegments,
+    isPathDisabled,
   } from "../../utils/pathTraversal";
   import { optimizeBlocker } from "../../lib/optimizer/optimizer";
   import { useEditor } from "../../state/editor.svelte";
@@ -29,6 +30,7 @@
   import Button from "../../lib/components/ui/Button.svelte";
   import { PATH_COLORS } from "../../utils/color";
   import ColorField from "../../lib/components/ui/ColorField.svelte";
+  import Toggle from "../../lib/components/ui/Toggle.svelte";
   import IconButton from "../../lib/components/ui/IconButton.svelte";
   import { fieldClass, labelClass } from "../../lib/components/ui/styles";
   import HeadingControls from "../../lib/components/HeadingControls.svelte";
@@ -51,6 +53,10 @@
   );
   let index = $derived(editor.selectedPointIndex);
   let step = $derived($snapToGrid && $showGrid ? $gridSize : 0.1);
+  /** Skipped because a group around it is disabled, not by its own switch. */
+  let inDisabledGroup = $derived(
+    !line.disabled && isPathDisabled(project.doc.lines, line.id),
+  );
   let isOnlyPath = $derived(atomicSegments(project.doc.lines).length <= 1);
   /** A through-curve's inner points replace its control points. */
   let throughPoints = $derived(
@@ -189,6 +195,17 @@
       <Trash2 />
     </IconButton>
   </div>
+
+  <Toggle
+    label="Drive this path"
+    description={inDisabledGroup
+      ? "Its group is disabled, so it's skipped anyway."
+      : line.disabled
+        ? "Skipped by playback and code export. Kept here for later."
+        : "Turn off to skip it without deleting it; the next path starts where the last enabled one ends."}
+    checked={!line.disabled}
+    onchange={() => editor.toggleDisabled([line.id])}
+  />
 
   <label class="flex flex-col gap-1">
     <span class={labelClass}>Wait after the path (ms)</span>

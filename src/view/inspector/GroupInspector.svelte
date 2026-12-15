@@ -43,6 +43,15 @@
     />
   </label>
 
+  <Toggle
+    label="Drive this group"
+    description={group.disabled
+      ? "Every path inside is skipped by playback and code export."
+      : "Turn off to skip every path inside without deleting them."}
+    checked={!group.disabled}
+    onchange={() => editor.toggleDisabled([group.id])}
+  />
+
   <p class="text-xs text-body">
     {group.segments.length} direct children, {atomicSegments(group.segments)
       .length}

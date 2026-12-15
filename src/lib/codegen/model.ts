@@ -1,6 +1,6 @@
 import type { AtomicPath, Path, SequenceItem, StartPose } from "../../types";
 import { curveOf, type Curve } from "../../model/curve";
-import { atomicSegments } from "../../utils/pathTraversal";
+import { atomicSegments, drivenPaths } from "../../utils/pathTraversal";
 import {
   headingAngleAt,
   headingGeometryAt,
@@ -32,7 +32,9 @@ export function lineId(line: AtomicPath, index: number): string {
   return line.id || `line-${index + 1}`;
 }
 
-export function buildExportModel(input: BuildModelInput): ExportModel {
+export function buildExportModel(rawInput: BuildModelInput): ExportModel {
+  // Disabled paths aren't driven, so they aren't written either.
+  const input = { ...rawInput, lines: drivenPaths(rawInput.lines) };
   const { startPoint } = input;
   const lines = atomicSegments(input.lines);
 

@@ -26,9 +26,9 @@ import { compareVersions, isRecord, migrateProject } from "./migrations";
 import { normalizeRobotConfig } from "./robot";
 
 /**
- * The format files are written in. 2.1.0 added `savedLocations`; builds that
- * write an older version warn on opening a 2.1.0 file, since saving it there
- * would drop them.
+ * The format files are written in. 2.1.0 added `savedLocations` and the
+ * `disabled` flag on paths; builds that write an older version warn on opening
+ * a 2.1.0 file, since they would drop the locations and drive disabled paths.
  */
 export const PROJECT_VERSION = "2.1.0";
 

@@ -1,5 +1,5 @@
 import type { BasePoint, Path, StartPose } from "../../types";
-import { atomicSegments } from "../../utils/pathTraversal";
+import { atomicSegments, drivenPaths } from "../../utils/pathTraversal";
 
 export function generatePointsArray(
   startPoint: StartPose,
@@ -7,7 +7,7 @@ export function generatePointsArray(
 ): string {
   const points: BasePoint[] = [startPoint];
 
-  atomicSegments(paths).forEach((line) => {
+  atomicSegments(drivenPaths(paths)).forEach((line) => {
     (line.throughPoints ?? line.controlPoints).forEach((point) =>
       points.push(point),
     );

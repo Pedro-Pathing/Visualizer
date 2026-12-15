@@ -201,6 +201,13 @@ export function createActions(deps: ActionDeps): Action[] {
       run: () => editor.ungroupSelected(),
     },
     {
+      id: "edit.toggleDisabled",
+      group: "Edit",
+      title: "Disable or enable selected paths",
+      when: () => editor.selectedPathIds.length > 0,
+      run: () => editor.toggleDisabled(),
+    },
+    {
       id: "edit.deselect",
       group: "Edit",
       title: "Deselect",

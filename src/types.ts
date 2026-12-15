@@ -70,6 +70,12 @@ export type Path = {
   color: string;
   name?: string;
   locked?: boolean;
+  /**
+   * Left out of the driven route: playback, checks and code export skip it,
+   * and the next enabled path starts where the last enabled one ends. On a
+   * group it covers every path inside.
+   */
+  disabled?: boolean;
   waitBefore?: WaitSegment;
   waitAfter?: WaitSegment;
   waitBeforeMs?: number;

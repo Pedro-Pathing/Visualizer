@@ -575,6 +575,7 @@
               lines={doc.lines}
               idPrefix="line"
               opacity={settings.pathOpacity || 1}
+              showDisabled
               selectedId={editor.selectedLineId}
               {onSegmentDown}
             />
