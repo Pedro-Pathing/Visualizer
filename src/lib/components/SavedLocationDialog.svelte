@@ -71,9 +71,12 @@
   // Paths copied the location's coordinates when it was picked, so removing it
   // leaves every end point where it is.
   function remove() {
-    if (!location) return;
-    project.apply(removeSavedLocation(location.id));
-    showToast(`Deleted "${location.name}"`);
+    // Read before deleting: `location` is derived from the document, so it is
+    // undefined once the location is gone.
+    const target = location;
+    if (!target) return;
+    project.apply(removeSavedLocation(target.id));
+    showToast(`Deleted "${target.name}"`);
     close();
   }
 
