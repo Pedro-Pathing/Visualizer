@@ -25,7 +25,12 @@ import {
 import { compareVersions, isRecord, migrateProject } from "./migrations";
 import { normalizeRobotConfig } from "./robot";
 
-export const PROJECT_VERSION = "2.0.0";
+/**
+ * The format files are written in. 2.1.0 added `savedLocations`; builds that
+ * write an older version warn on opening a 2.1.0 file, since saving it there
+ * would drop them.
+ */
+export const PROJECT_VERSION = "2.1.0";
 
 export interface ProjectDoc {
   startPoint: StartPose;

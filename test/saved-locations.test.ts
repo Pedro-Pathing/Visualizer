@@ -1,9 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { DEFAULT_SETTINGS } from "../src/config/defaults";
 import {
+  loadSessionSnapshot,
+  saveSessionSnapshot,
+} from "../src/lib/session/sessionSnapshot";
+import {
+  PROJECT_VERSION,
   createDefaultProject,
   parseProject,
   serializeProject,
 } from "../src/io";
+import { compareVersions } from "../src/io/migrations";
 import {
   addSavedLocation,
   removeSavedLocation,
@@ -33,16 +40,67 @@ describe("saved locations", () => {
     expect(parse(minimal).savedLocations).toEqual([]);
   });
 
-  it("survive saving and loading", () => {
-    const doc = addSavedLocation({
-      id: "loc-a",
-      name: "Basket",
-      x: 12,
-      y: 130.5,
-    })(createDefaultProject(DEFAULT_ROBOT, "decode.webp"));
-    expect(parse(JSON.parse(serializeProject(doc))).savedLocations).toEqual([
-      { id: "loc-a", name: "Basket", x: 12, y: 130.5 },
-    ]);
+  it("are written in format 2.1.0, which 2.0.0 builds warn about", () => {
+    const text = serializeProject(
+      createDefaultProject(DEFAULT_ROBOT, "decode.webp"),
+    );
+    expect(JSON.parse(text).version).toBe("2.1.0");
+    // A 2.0.0 build warns on any file newer than the version it writes.
+    expect(compareVersions(PROJECT_VERSION, "2.0.0")).toBeGreaterThan(0);
+  });
+
+  it("don't make files from before them warn", () => {
+    const result = parseProject(
+      JSON.stringify({ ...minimal, version: "2.0.0" }),
+      DEFAULT_ROBOT,
+    );
+    expect(result.ok && result.warnings).toEqual([]);
+  });
+
+  describe.each([
+    { kind: "app storage", pretty: false },
+    { kind: ".pp.json export", pretty: true },
+  ])("in a $kind file", ({ pretty }) => {
+    const locations = [
+      { id: "loc-b", name: "spot 10", x: 30, y: 36 },
+      { id: "loc-a", name: "Basket", x: 12.25, y: 130.5 },
+    ];
+    let doc = createDefaultProject(DEFAULT_ROBOT, "decode.webp");
+    for (const location of locations) doc = addSavedLocation(location)(doc);
+    const text = serializeProject(doc, { pretty });
+
+    it("are written out in saved order", () => {
+      expect(JSON.parse(text).savedLocations).toEqual(locations);
+    });
+
+    it("are read back unchanged", () => {
+      const result = parseProject(text, DEFAULT_ROBOT);
+      expect(result.ok && result.warnings).toEqual([]);
+      expect(result.ok && result.doc.savedLocations).toEqual(locations);
+    });
+  });
+
+  it("survive the session snapshot restored on reload", () => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => void storage.set(key, value),
+    });
+    try {
+      const project = addSavedLocation({ id: "a", name: "Basket", x: 1, y: 2 })(
+        createDefaultProject(DEFAULT_ROBOT, "decode.webp"),
+      );
+      saveSessionSnapshot({
+        project,
+        settings: DEFAULT_SETTINGS,
+        currentFilePath: null,
+      });
+      expect(loadSessionSnapshot()?.project.savedLocations).toEqual([
+        { id: "a", name: "Basket", x: 1, y: 2 },
+      ]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("drop malformed entries and repair names and ids", () => {

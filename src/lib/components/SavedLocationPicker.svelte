@@ -26,6 +26,15 @@
   let open = $state(false);
   let root = $state<HTMLElement>();
   let selected = $derived(locations.find((entry) => entry.id === selectedId));
+  /** By name, ignoring case and with numbers in order ("Spot 2" before "Spot 10"). */
+  let sorted = $derived(
+    locations.toSorted((a, b) =>
+      a.name.localeCompare(b.name, undefined, {
+        numeric: true,
+        sensitivity: "base",
+      }),
+    ),
+  );
 
   const coordinates = (location: SavedLocation) =>
     `${location.x.toFixed(1)}, ${location.y.toFixed(1)}`;
@@ -83,7 +92,7 @@
       {#if disabled && disabledReason}
         <p class="px-2 py-1 text-xs text-body">{disabledReason}</p>
       {/if}
-      {#each locations as location (location.id)}
+      {#each sorted as location (location.id)}
         <div
           class={[
             "flex items-center rounded-lg transition hover:bg-body/10",
