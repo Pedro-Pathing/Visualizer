@@ -135,7 +135,6 @@ pull request and non-`main` push. Merges to `main` rerun CI and deploy to Vercel
 
 ## Credits and license
 
-This repository is a fork of [Pedro-Pathing/Visualizer](https://github.com/Pedro-Pathing/Visualizer).
-It includes significant portions of an earlier fork by Matthew Allen (see [NOTICE](NOTICE)).
+This repository includes significant portions of an earlier fork by Matthew Allen (see [NOTICE](NOTICE)).
 
 Licensed under the [Apache License 2.0](LICENSE).
