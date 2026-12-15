@@ -14,6 +14,10 @@ The app is a static Svelte 5 + Vite site. It runs entirely in the browser, works
 
 - **Path editing** – add paths and Bézier control points, drag them on the field, use the pen tool to
   sketch a curve freehand and fit it to Bézier segments, and group paths into chains.
+- **Saved locations** – save a path's end point under a name with the bookmark beside its lock,
+  then end any other path there from the dropdown under its points (listed alphabetically). The
+  pencil beside each location renames or deletes it; deleting one never moves the paths that end
+  there. They are saved with the project.
 - **Heading interpolation** – constant, linear, tangential (optionally reversed), and piecewise
   headings that combine those with facing-a-point segments.
 - **Simulation** – play back the route with a trapezoidal motion profile driven by your robot's
@@ -58,8 +62,14 @@ The app is a static Svelte 5 + Vite site. It runs entirely in the browser, works
 ## Project files
 
 Projects are JSON saved as `.pp.json` (older builds wrote `.pp`, which still open). A file holds the
-start pose, paths, sequence/groups, obstacles, saved field points and, since format 2.0.0, the robot
-settings that affect how the path drives. Older files are migrated on load (`src/io/migrations.ts`).
+start pose, paths, sequence/groups, obstacles and field points, plus:
+
+- since format 2.0.0, the robot settings that affect how the path drives;
+- since format 2.1.0, the saved locations (`savedLocations`).
+
+Older files are migrated on load (`src/io/migrations.ts`) and open with no saved locations. Builds
+that write an older format warn when opening a newer file, since saving it there can drop data
+they don't know about, such as saved locations.
 
 Files can live in the browser's local storage or on disk. In Chromium-based browsers the File System
 Access API lets you save back to the same file; elsewhere saving downloads a copy.
