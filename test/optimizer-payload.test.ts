@@ -176,6 +176,7 @@ const docOf = (lines: Path[], shapes: Shape[]): ProjectDoc => ({
     lineId: line.id,
   })),
   fieldPoints: [],
+  savedLocations: [],
   robot: { ...DEFAULT_SETTINGS, rLength: 30, rWidth: 6, safetyMargin: 1 },
   activePaths: [],
 });

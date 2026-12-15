@@ -102,5 +102,6 @@ export function mirrorProject(doc: ProjectDoc): ProjectDoc {
       vertices: shape.vertices.map(mirrorPoint),
     })),
     fieldPoints: doc.fieldPoints.map(mirrorPoint),
+    savedLocations: doc.savedLocations.map(mirrorPoint),
   };
 }

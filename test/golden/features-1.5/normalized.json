@@ -250,6 +250,7 @@
       "y": 120
     }
   ],
+  "savedLocations": [],
   "robot": {
     "forwardVelocity": 75,
     "strafeVelocity": 65,

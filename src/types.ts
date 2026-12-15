@@ -34,6 +34,14 @@ export interface FieldPoint extends BasePoint {
   opacity?: number;
 }
 
+/** A named field location saved for reuse as a path's end point. */
+export interface SavedLocation {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+}
+
 export type HeadingType = "linear" | "constant" | "tangential" | "piecewise";
 
 export type Heading =

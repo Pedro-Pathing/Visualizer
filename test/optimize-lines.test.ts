@@ -26,6 +26,7 @@ function editor() {
     shapes: [],
     sequence: lines.map((line) => ({ kind: "path", lineId: line.id })),
     fieldPoints: [],
+    savedLocations: [],
     robot: DEFAULT_ROBOT,
     activePaths: [],
   };

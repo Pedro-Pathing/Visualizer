@@ -7,6 +7,7 @@ import type {
   FieldPoint,
   Path,
   RobotConfig,
+  SavedLocation,
   SequenceItem,
   Shape,
   StartPose,
@@ -15,6 +16,7 @@ import {
   deriveSequence,
   normalizeFieldPoints,
   normalizePaths,
+  normalizeSavedLocations,
   normalizeShapes,
   normalizeStartPose,
   type StoredPath,
@@ -31,6 +33,8 @@ export interface ProjectDoc {
   shapes: Shape[];
   sequence: SequenceItem[];
   fieldPoints: FieldPoint[];
+  /** Named locations a path's end point can be set to. */
+  savedLocations: SavedLocation[];
   robot: RobotConfig;
   /** Other saved files shown alongside this one. */
   activePaths: string[];
@@ -86,6 +90,7 @@ export function projectFromJson(
     shapes: normalizeShapes(project.shapes),
     sequence: deriveSequence(project, lines),
     fieldPoints: normalizeFieldPoints(project),
+    savedLocations: normalizeSavedLocations(project.savedLocations),
     robot: normalizeRobotConfig(project.robot, robotFallback),
     activePaths: Array.isArray(project.activePaths)
       ? project.activePaths.filter((path) => typeof path === "string")
@@ -116,6 +121,7 @@ export function createDefaultProject(
     shapes: getDefaultShapes(fieldMap),
     sequence: deriveSequence({}, lines),
     fieldPoints: [],
+    savedLocations: [],
     robot,
     activePaths: [],
   };

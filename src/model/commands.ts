@@ -4,6 +4,7 @@ import type {
   BasePoint,
   Path,
   RobotConfig,
+  SavedLocation,
   SequenceItem,
   Shape,
   StartPose,
@@ -151,6 +152,26 @@ export const updateShape =
     shapes: doc.shapes.map((shape) =>
       shape.id === shapeId ? update(shape) : shape,
     ),
+  });
+
+export const addSavedLocation =
+  (location: SavedLocation): Command =>
+  (doc) => ({ ...doc, savedLocations: [...doc.savedLocations, location] });
+
+export const updateSavedLocation =
+  (id: string, patch: Partial<Omit<SavedLocation, "id">>): Command =>
+  (doc) => ({
+    ...doc,
+    savedLocations: doc.savedLocations.map((location) =>
+      location.id === id ? { ...location, ...patch } : location,
+    ),
+  });
+
+export const removeSavedLocation =
+  (id: string): Command =>
+  (doc) => ({
+    ...doc,
+    savedLocations: doc.savedLocations.filter((location) => location.id !== id),
   });
 
 export const updateRobot =

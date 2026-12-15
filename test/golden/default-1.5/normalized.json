@@ -36,6 +36,7 @@
     }
   ],
   "fieldPoints": [],
+  "savedLocations": [],
   "robot": {
     "forwardVelocity": 75,
     "strafeVelocity": 65,

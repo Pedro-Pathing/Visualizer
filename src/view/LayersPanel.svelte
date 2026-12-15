@@ -20,6 +20,7 @@
   import PathTree from "./layers/PathTree.svelte";
   import ObstacleList from "./layers/ObstacleList.svelte";
   import OverlayList from "./layers/OverlayList.svelte";
+  import SavedLocationList from "./layers/SavedLocationList.svelte";
 
   interface Props {
     settings: Settings;
@@ -127,6 +128,13 @@
           Reset to field default
         </button>
       {/if}
+    </PanelSection>
+
+    <PanelSection
+      title="Saved locations"
+      count={project.doc.savedLocations.length || undefined}
+    >
+      <SavedLocationList />
     </PanelSection>
 
     <PanelSection

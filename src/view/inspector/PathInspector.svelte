@@ -1,9 +1,24 @@
 <script lang="ts">
-  import { Lock, LockOpen, Plus, Trash2, X } from "@lucide/svelte";
+  import {
+    Bookmark,
+    BookmarkPlus,
+    Lock,
+    LockOpen,
+    Plus,
+    Trash2,
+    X,
+  } from "@lucide/svelte";
   import type { AtomicPath, BasePoint, Path, Settings } from "../../types";
   import { FIELD_SIZE } from "../../config";
   import { gridSize, showGrid, snapToGrid } from "../../stores";
-  import { updatePathById, updatePoint } from "../../model/commands";
+  import {
+    addSavedLocation,
+    updatePathById,
+    updatePoint,
+  } from "../../model/commands";
+  import { makeLocationId } from "../../utils/ids";
+  import { promptDialog } from "../../lib/dialog";
+  import { showToast } from "../../lib/toast";
   import {
     atomicSegments,
     flattenToAtomicSegments,
@@ -80,6 +95,56 @@
       updatePoint(
         { kind: "path", lineId: line.id, index: pointIndex },
         { locked: !point.locked },
+      ),
+    );
+  }
+
+  let savedLocations = $derived(project.doc.savedLocations);
+  let endLocked = $derived(Boolean(line.locked || line.endPoint.locked));
+  /** The saved location the end point sits on, if any. */
+  let endMatch = $derived(findLocationAt(line.endPoint));
+
+  function findLocationAt(point: BasePoint) {
+    // Inputs show two decimals, so closer than that reads as the same place.
+    return savedLocations.find(
+      (location) =>
+        Math.abs(location.x - point.x) < 0.005 &&
+        Math.abs(location.y - point.y) < 0.005,
+    );
+  }
+
+  async function saveEndLocation() {
+    if (endMatch) {
+      showToast(`Already saved as "${endMatch.name}"`);
+      return;
+    }
+    const { x, y } = line.endPoint;
+    const names = new Set(savedLocations.map((location) => location.name));
+    const name = await promptDialog({
+      title: "Save location",
+      message: `Save (${x.toFixed(2)}, ${y.toFixed(2)}) to reuse as the end of other paths.`,
+      value: `${line.name || `Path ${number}`} end`,
+      confirmLabel: "Save",
+      validate: (value) =>
+        !value.trim()
+          ? "Enter a name."
+          : names.has(value.trim())
+            ? "A saved location already has this name."
+            : null,
+    });
+    if (!name) return;
+    project.apply(addSavedLocation({ id: makeLocationId(), name, x, y }));
+    showToast(`Saved "${name}"`, "success");
+  }
+
+  function useSavedLocation(id: string) {
+    const location = savedLocations.find((entry) => entry.id === id);
+    if (!location) return;
+    editor.selectedPointIndex = 0;
+    project.apply(
+      updatePoint(
+        { kind: "path", lineId: line.id, index: 0 },
+        { x: location.x, y: location.y },
       ),
     );
   }
@@ -225,11 +290,44 @@
               <X />
             </IconButton>
           {:else}
-            <span class="size-7"></span>
+            <IconButton
+              label={endMatch
+                ? `Saved as "${endMatch.name}"`
+                : "Save this location for reuse"}
+              size="sm"
+              active={Boolean(endMatch)}
+              onclick={saveEndLocation}
+            >
+              {#if endMatch}<Bookmark />{:else}<BookmarkPlus />{/if}
+            </IconButton>
           {/if}
         </div>
       {/each}
     </div>
+
+    {#if savedLocations.length > 0}
+      <select
+        class={fieldClass}
+        aria-label="Set the end point to a saved location"
+        title={endLocked
+          ? "Unlock the end point to change it"
+          : "Set the end point to a saved location"}
+        disabled={endLocked}
+        value={endMatch?.id ?? ""}
+        onchange={(event) => {
+          const select = event.currentTarget;
+          useSavedLocation(select.value);
+          select.value = endMatch?.id ?? "";
+        }}
+      >
+        <option value="" disabled>End at a saved location…</option>
+        {#each savedLocations as location (location.id)}
+          <option value={location.id}>
+            {location.name} ({location.x.toFixed(1)}, {location.y.toFixed(1)})
+          </option>
+        {/each}
+      </select>
+    {/if}
   </div>
 
   <div class="flex flex-col gap-2">

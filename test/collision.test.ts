@@ -73,6 +73,7 @@ function project(
     shapes,
     sequence: lines.map((entry) => ({ kind: "path", lineId: entry.id })),
     fieldPoints: [],
+    savedLocations: [],
     robot,
     activePaths: [],
   };
