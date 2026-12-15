@@ -5,6 +5,8 @@
     Lock,
     LockOpen,
     Plus,
+    Power,
+    PowerOff,
     Trash2,
     X,
   } from "@lucide/svelte";
@@ -30,11 +32,16 @@
   import Button from "../../lib/components/ui/Button.svelte";
   import { PATH_COLORS } from "../../utils/color";
   import ColorField from "../../lib/components/ui/ColorField.svelte";
-  import Toggle from "../../lib/components/ui/Toggle.svelte";
   import IconButton from "../../lib/components/ui/IconButton.svelte";
   import { fieldClass, labelClass } from "../../lib/components/ui/styles";
   import HeadingControls from "../../lib/components/HeadingControls.svelte";
   import OptimizeButton from "../../lib/components/OptimizeButton.svelte";
+  import {
+    deletePathTooltip,
+    disableTooltip,
+    lockPointTooltip,
+    saveLocationTooltip,
+  } from "../pathTooltips";
   import SavedLocationPicker from "../../lib/components/SavedLocationPicker.svelte";
 
   interface Props {
@@ -184,7 +191,16 @@
       onclick={() => editor.optimizeLines([line.id], settings)}
     />
     <IconButton
+      label={line.disabled ? "Enable path" : "Disable path"}
+      tooltip={disableTooltip("path", Boolean(line.disabled), inDisabledGroup)}
+      active={Boolean(line.disabled)}
+      onclick={() => editor.toggleDisabled([line.id])}
+    >
+      {#if line.disabled}<PowerOff />{:else}<Power />{/if}
+    </IconButton>
+    <IconButton
       label={isOnlyPath ? "At least one path must remain" : "Delete path"}
+      tooltip={deletePathTooltip(isOnlyPath, Boolean(line.locked))}
       disabled={isOnlyPath || line.locked}
       class="hover:text-danger!"
       onclick={() => {
@@ -195,17 +211,6 @@
       <Trash2 />
     </IconButton>
   </div>
-
-  <Toggle
-    label="Drive this path"
-    description={inDisabledGroup
-      ? "Its group is disabled, so it's skipped anyway."
-      : line.disabled
-        ? "Skipped by playback and code export. Kept here for later."
-        : "Turn off to skip it without deleting it; the next path starts where the last enabled one ends."}
-    checked={!line.disabled}
-    onchange={() => editor.toggleDisabled([line.id])}
-  />
 
   <label class="flex flex-col gap-1">
     <span class={labelClass}>Wait after the path (ms)</span>
@@ -285,6 +290,11 @@
         <div class="flex">
           <IconButton
             label={row.point.locked ? "Unlock point" : "Lock point"}
+            tooltip={lockPointTooltip(
+              row.index === 0 ? "end" : "point",
+              Boolean(row.point.locked),
+              Boolean(line.locked),
+            )}
             size="sm"
             active={Boolean(row.point.locked)}
             disabled={line.locked}
@@ -312,6 +322,7 @@
               label={endMatch
                 ? `Saved as "${endMatch.name}"`
                 : "Save this location for reuse"}
+              tooltip={saveLocationTooltip(endMatch?.name ?? null)}
               size="sm"
               active={Boolean(endMatch)}
               onclick={saveEndLocation}

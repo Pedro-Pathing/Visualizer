@@ -2,14 +2,17 @@
   import type { HTMLButtonAttributes } from "svelte/elements";
 
   interface Props extends HTMLButtonAttributes {
-    /** Shown as the tooltip and read by screen readers. */
+    /** Read by screen readers, and the tooltip unless `tooltip` is given. */
     label: string;
+    /** A longer hover explanation than the label. */
+    tooltip?: string;
     active?: boolean;
     size?: "sm" | "md";
   }
 
   let {
     label,
+    tooltip,
     active = false,
     size = "md",
     class: className = "",
@@ -21,7 +24,7 @@
 
 <button
   {type}
-  title={label}
+  title={tooltip ?? label}
   aria-label={label}
   aria-pressed={active || undefined}
   class={[

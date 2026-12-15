@@ -5,6 +5,7 @@
   import { usePlayback } from "../../state/playback.svelte";
   import { useProject } from "../../state/project.svelte";
   import { findPathById, isPathDisabled } from "../../utils/pathTraversal";
+  import { disableTooltip } from "../pathTooltips";
 
   const project = useProject();
   const editor = useEditor();
@@ -152,9 +153,11 @@
         "rounded p-0.5 transition hover:text-heading focus-visible:opacity-100 [&_svg]:size-3.5",
         ownOff ? "text-body" : "text-body opacity-0 group-hover:opacity-100",
       ]}
-      title={ownOff
-        ? `Enable ${item.kind === "compound" ? "group" : "path"}`
-        : `Disable ${item.kind === "compound" ? "group" : "path"}`}
+      title={disableTooltip(
+        item.kind === "compound" ? "group" : "path",
+        ownOff,
+        off && !ownOff,
+      )}
       aria-label={ownOff ? `Enable ${item.name}` : `Disable ${item.name}`}
       aria-pressed={ownOff}
       onclick={() => editor.toggleDisabled([item.id])}
