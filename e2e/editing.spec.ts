@@ -37,8 +37,8 @@ async function drag(page: Page, selector: string, dx: number, dy: number) {
   await page.mouse.up();
 }
 
-const undo = (page: Page) => page.getByTitle("Undo").click();
-const redo = (page: Page) => page.getByTitle("Redo").click();
+const undo = (page: Page) => page.getByTitle(/^Undo/).click();
+const redo = (page: Page) => page.getByTitle(/^Redo/).click();
 const pathCount = (page: Page) =>
   page.locator('[id^="point-"][id$="-0"]:not([id$="-0-0"])').count();
 
